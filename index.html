@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cuộc Thi Rung Chuông Chùa</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+<style>
+    @import url('https://fonts.googleapis.com/css2?family=Quicksand:wght@400;600;700&display=swap');
+
+    *{
+        margin:0;
+        padding:0;
+        box-sizing:border-box;
+    }
+
+    body {
+        font-family: 'Quicksand', sans-serif;
+
+        margin: 0;
+        padding: 0;
+
+        /* Background chính */
+        background-image: url('background.png');
+        background-position: center center;
+        background-repeat: no-repeat;
+        background-size: cover;
+        background-attachment: fixed;
+
+        min-height: 100vh;
+        overflow: hidden;
+
+        position: relative;
+
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+
+    /* Lớp phủ giúp chữ nổi bật hơn */
+    body::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+
+        background:
+            linear-gradient(
+                to bottom,
+                rgba(255,255,255,0.15),
+                rgba(255,255,255,0.25)
+            );
+
+        backdrop-filter: blur(1px);
+
+        z-index: 0;
+    }
+
+    .slide-container {
+        width: 100%;
+        height: 100vh;
+
+        display: flex;
+        justify-content: center;
+        align-items: center;
+
+        padding: 20px;
+
+        position: relative;
+        z-index: 2;
+    }
+
+    .card {
+        width: 100%;
+        max-width: 900px;
+
+        background: rgba(255,255,255,0.88);
+
+        border-radius: 40px;
+
+        border: 5px solid #f9a8d4;
+
+        padding: 45px;
+
+        box-shadow:
+            0 10px 40px rgba(0,0,0,0.15),
+            inset 0 0 0 4px #ffe4e6;
+
+        text-align: center;
+
+        position: relative;
+    }
+
+    .card::before{
+        content: "";
+        position: absolute;
+        inset: 15px;
+
+        border: 3px dashed #fbcfe8;
+        border-radius: 30px;
+
+        pointer-events: none;
+    }
+
+    #questionText{
+        font-size: 2.6rem;
+        font-weight: 700;
+        color: #1e3a8a;
+
+        line-height: 1.5;
+
+        margin-bottom: 40px;
+    }
+
+    .btn-option{
+        background: white;
+
+        border: 4px solid #f9a8d4;
+        border-radius: 999px;
+
+        padding: 18px 25px;
+
+        font-size: 1.4rem;
+        font-weight: 700;
+
+        transition: 0.25s;
+    }
+
+    .btn-option:hover{
+        background: #fff1f2;
+        transform: scale(1.03);
+    }
+
+    .btn-option span:first-child{
+        width: 52px !important;
+        height: 52px !important;
+
+        background: #ec4899 !important;
+        color: white !important;
+
+        font-size: 1.4rem;
+        font-weight: bold;
+    }
+
+    .answer-correct{
+        background:#bbf7d0 !important;
+        border-color:#22c55e !important;
+    }
+
+    .answer-wrong{
+        background:#fecaca !important;
+        border-color:#ef4444 !important;
+    }
+
+    #questionNumber{
+        background:#ec4899;
+        color:white;
+
+        display:inline-block;
+
+        padding:10px 30px;
+
+        border-radius:999px;
+
+        font-size:2rem;
+        font-weight:700;
+
+        margin-bottom:25px;
+    }
+
+    .phase-badge{
+        background:#f472b6 !important;
+        color:white !important;
+
+        padding:10px 25px;
+        border-radius:999px;
+
+        font-size:1rem;
+        margin-bottom:20px;
+    }
+
+    #nextBtn{
+        background:#ec4899;
+        border:none;
+        padding:14px 35px;
+        border-radius:999px;
+        font-size:1.2rem;
+        font-weight:bold;
+    }
+
+    #nextBtn:hover{
+        background:#db2777;
+    }
+
+    .progress-bar{
+        position:fixed;
+        top:0;
+        left:0;
+        height:8px;
+
+        background:linear-gradient(to right,#ec4899,#f97316);
+
+        z-index:99;
+    }
+
+    .bell-icon{
+        font-size:5rem;
+        margin-bottom:20px;
+    }
+    /* =========================
+   RESPONSIVE MOBILE/TABLET
+========================= */
+
+@media (max-width: 1024px){
+
+    .card{
+        max-width: 95%;
+        padding: 35px 25px;
+    }
+
+    #questionText{
+        font-size: 2rem;
+        line-height: 1.4;
+    }
+
+    .btn-option{
+        font-size: 1.2rem;
+        padding: 16px 20px;
+    }
+
+    #questionNumber{
+        font-size: 1.5rem;
+        padding: 8px 22px;
+    }
+
+    .phase-badge{
+        font-size: 0.9rem;
+    }
+}
+
+/* MOBILE */
+@media (max-width: 768px){
+
+    body{
+        overflow-y: auto;
+    }
+
+    .slide-container{
+        padding: 12px;
+        align-items: center;
+    }
+
+    .card{
+        max-width: 100%;
+        padding: 25px 18px;
+        border-radius: 25px;
+    }
+
+    .card::before{
+        inset: 10px;
+        border-radius: 18px;
+    }
+
+    #questionText{
+        font-size: 1.5rem;
+        line-height: 1.5;
+        margin-bottom: 25px;
+    }
+
+    #questionNumber{
+        font-size: 1.2rem;
+        padding: 8px 20px;
+        margin-bottom: 18px;
+    }
+
+    .phase-badge{
+        font-size: 0.8rem;
+        padding: 8px 18px;
+    }
+
+    .btn-option{
+        width: 100%;
+
+        font-size: 1rem;
+        padding: 14px 16px;
+
+        border-width: 3px;
+    }
+
+    .btn-option span:first-child{
+        width: 40px !important;
+        height: 40px !important;
+
+        font-size: 1rem;
+    }
+
+    #optionsGrid{
+        grid-template-columns: 1fr !important;
+        gap: 12px;
+    }
+
+    #nextBtn{
+        width: 100%;
+        font-size: 1rem;
+        padding: 14px;
+    }
+
+    .bell-icon{
+        font-size: 3rem;
+    }
+
+    h1{
+        font-size: 2rem !important;
+    }
+
+    p{
+        font-size: 1rem !important;
+    }
+}
+
+/* ĐIỆN THOẠI NHỎ */
+@media (max-width: 480px){
+
+    #questionText{
+        font-size: 1.25rem;
+    }
+
+    .card{
+        padding: 20px 14px;
+    }
+
+    .btn-option{
+        font-size: 0.95rem;
+        padding: 12px;
+    }
+
+    .btn-option span:first-child{
+        width: 36px !important;
+        height: 36px !important;
+    }
+
+    #questionNumber{
+        font-size: 1rem;
+    }
+}
+</style>
+</head>
+<body>
+
+    <div class="progress-bar" id="progressBar" style="width: 0%"></div>
+
+    <!-- Start Screen -->
+    <div id="startScreen" class="slide-container">
+        <div class="card">
+            <div class="bell-icon">🔔</div>
+            <h1 class="text-4xl font-bold text-orange-600 mb-4">RUNG CHUÔNG CHÙA</h1>
+            <p class="text-gray-600 mb-8 text-lg">Chủ đề: Cuộc đời Đức Phật & Kỹ năng sống</p>
+            <div class="flex flex-col gap-3 max-w-xs mx-auto">
+                <button onclick="startQuiz()" class="bg-orange-500 hover:bg-orange-600 text-white font-bold py-3 px-8 rounded-full shadow-lg transition">
+                    Bắt đầu cuộc thi
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Question Screen -->
+    <div id="quizScreen" class="slide-container hidden">
+        <div class="card" id="questionCard">
+            <div id="phaseBadge" class="phase-badge">Khởi động</div>
+            <div class="text-orange-500 font-bold mb-2" id="questionNumber">Câu hỏi 1/30</div>
+            <h2 id="questionText" class="text-2xl font-bold text-gray-800 mb-8">Nội dung câu hỏi ở đây?</h2>
+            
+            <div id="optionsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4 text-left">
+                <!-- Options will be injected here -->
+            </div>
+
+            <div id="feedbackArea" class="mt-8 hidden">
+                <div id="feedbackText" class="text-xl font-bold mb-4"></div>
+                <button onclick="nextStep()" id="nextBtn" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-6 rounded-full transition">
+                    Tiếp theo
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- End Screen -->
+    <div id="endScreen" class="slide-container hidden">
+        <div class="card">
+            <div class="text-6xl mb-4">🙏</div>
+            <h1 class="text-3xl font-bold text-orange-600 mb-4">Chúc Mừng Bạn!</h1>
+            <p class="text-gray-600 mb-8 text-lg">Bạn đã hoàn thành 30 câu hỏi về cuộc đời Đức Phật và Kỹ năng sống.</p>
+            <button onclick="location.reload()" class="bg-orange-500 hover:bg-orange-600 text-white font-bold py-3 px-8 rounded-full transition">
+                Thi lại từ đầu
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            // PHẦN 1
+            { q: "Thái tử Tất Đạt Đa sinh ra ở nước nào?", a: ["Việt Nam", "Ấn Độ", "Nepal", "Trung Quốc"], c: 2, phase: "Khởi động", pClass: "phase-easy" },
+            { q: "Tên thật của Đức Phật là gì?", a: ["A Nan", "Tất Đạt Đa", "Ca Diếp", "Mục Kiền Liên"], c: 1, phase: "Khởi động", pClass: "phase-easy" },
+            { q: "Mẹ của Thái tử Tất Đạt Đa tên là gì?", a: ["Ma Da", "Gia Du Đà La", "Kiều Đàm Di", "Liên Hoa"], c: 0, phase: "Khởi động", pClass: "phase-easy" },
+            { q: "Đức Phật thành đạo dưới gốc cây gì?", a: ["Cây đa", "Cây bồ đề", "Cây tre", "Cây xoài"], c: 1, phase: "Khởi động", pClass: "phase-easy" },
+            { q: "Khi còn nhỏ, Thái tử nổi tiếng là người như thế nào?", a: ["Hung dữ", "Lười học", "Hiền lành và thương người", "Ham chơi"], c: 2, phase: "Khởi động", pClass: "phase-easy" },
+            { q: "Điều nào sau đây là một kỹ năng sống tốt?", a: ["Nói dối để tránh lỗi", "Giúp đỡ bạn bè", "Trêu chọc người khác", "Bỏ rác bừa bãi"], c: 1, phase: "Khởi động", pClass: "phase-easy" },
+            { q: "Khi gặp người lớn tuổi, em nên làm gì?", a: ["Không quan tâm", "Chào hỏi lễ phép", "Cãi lại", "Bỏ đi nơi khác"], c: 1, phase: "Khởi động", pClass: "phase-easy" },
+            { q: "Đức Phật dạy con người nên sống như thế nào?", a: ["Ích kỷ", "Gian dối", "Từ bi và yêu thương", "Hơn thua"], c: 2, phase: "Khởi động", pClass: "phase-easy" },
+            // PHẦN 2
+            { q: "Sau khi rời hoàng cung, Thái tử đã đi tìm điều gì?", a: ["Kho báu", "Sức mạnh", "Con đường giải thoát khổ đau", "Danh vọng"], c: 2, phase: "Tăng tốc", pClass: "phase-medium" },
+            { q: "Thái tử rời hoàng cung năm bao nhiêu tuổi?", a: ["19 tuổi", "29 tuổi", "39 tuổi", "49 tuổi"], c: 1, phase: "Tăng tốc", pClass: "phase-medium" },
+            { q: "Đức Phật thành đạo năm bao nhiêu tuổi?", a: ["25 tuổi", "30 tuổi", "35 tuổi", "40 tuổi"], c: 2, phase: "Tăng tốc", pClass: "phase-medium" },
+            { q: "Bài học nào dưới đây giúp em có nhiều bạn tốt?", a: ["Biết lắng nghe và chia sẻ", "Chỉ nghĩ cho mình", "Hay nóng giận", "Chê bai người khác"], c: 0, phase: "Tăng tốc", pClass: "phase-medium" },
+            { q: "Nếu làm sai, em nên làm gì?", a: ["Đổ lỗi cho người khác", "Im lặng bỏ đi", "Thành thật nhận lỗi và sửa sai", "Cãi lại"], c: 2, phase: "Tăng tốc", pClass: "phase-medium" },
+            { q: "Người đầu tiên được Đức Phật thuyết pháp là nhóm mấy anh em Kiều Trần Như?", a: ["3 người", "4 người", "5 người", "6 người"], c: 2, phase: "Tăng tốc", pClass: "phase-medium" },
+            { q: "Theo Đức Phật, điều gì giúp con người bớt khổ đau?", a: ["Tham lam", "Sân hận", "Hiểu biết và sống tốt", "Ganh ghét"], c: 2, phase: "Tăng tốc", pClass: "phase-medium" },
+            { q: "Khi xảy ra mâu thuẫn với bạn bè, em nên:", a: ["Đánh nhau", "Nói chuyện bình tĩnh", "Nghỉ chơi mãi mãi", "Nói xấu bạn"], c: 1, phase: "Tăng tốc", pClass: "phase-medium" },
+            { q: "Đức Phật thường khuyên mọi người tránh điều gì?", a: ["Điều thiện", "Lòng biết ơn", "Điều ác và làm hại người khác", "Giúp đỡ cha mẹ"], c: 2, phase: "Tăng tốc", pClass: "phase-medium" },
+            { q: "Trong học tập, kỹ năng nào giúp em tiến bộ hơn?", a: ["Kiên trì", "Bỏ cuộc nhanh", "Sao chép bài bạn", "Lười biếng"], c: 0, phase: "Tăng tốc", pClass: "phase-medium" },
+            { q: "Đức Phật nhập Niết Bàn tại nơi nào?", a: ["Lâm Tỳ Ni", "Bồ Đề Đạo Tràng", "Câu Thi Na", "Vương Xá"], c: 2, phase: "Tăng tốc", pClass: "phase-medium" },
+            { q: "Khi thấy bạn buồn, em nên:", a: ["Trêu bạn", "Mặc kệ", "Động viên và giúp đỡ bạn", "Né tránh"], c: 2, phase: "Tăng tốc", pClass: "phase-medium" },
+            // PHẦN 3
+            { q: "Tên của vợ Thái tử Tất Đạt Đa là gì?", a: ["Ma Da", "Gia Du Đà La", "Liên Hoa", "Da Xá"], c: 1, phase: "Về đích", pClass: "phase-hard" },
+            { q: "Con trai của Thái tử Tất Đạt Đa tên là gì?", a: ["La Hầu La", "A Nan", "Xá Lợi Phất", "Nan Đà"], c: 0, phase: "Về đích", pClass: "phase-hard" },
+            { q: "Theo Đức Phật, điều quý giá nhất của con người là gì?", a: ["Tiền bạc", "Quyền lực", "Tâm thiện lành", "Quần áo đẹp"], c: 2, phase: "Về đích", pClass: "phase-hard" },
+            { q: "Khi gặp thất bại, em nên:", a: ["Bỏ cuộc", "Tự ti", "Rút kinh nghiệm và cố gắng tiếp", "Đổ lỗi cho người khác"], c: 2, phase: "Về đích", pClass: "phase-hard" },
+            { q: "Bài học lớn nhất từ cuộc đời Đức Phật là gì?", a: ["Theo đuổi hưởng thụ", "Sống từ bi và tỉnh thức", "Hơn thua với mọi người", "Chỉ nghĩ cho bản thân"], c: 1, phase: "Về đích", pClass: "phase-hard" },
+            { q: "Trong giao tiếp, điều nào quan trọng nhất?", a: ["Nói thật và tôn trọng người khác", "Nói lớn tiếng", "Tranh cãi cho thắng", "Chê bai người khác"], c: 0, phase: "Về đích", pClass: "phase-hard" },
+            { q: "Điều nào sau đây thể hiện lòng hiếu thảo?", a: ["Cãi lời cha mẹ", "Quan tâm và giúp đỡ gia đình", "Chỉ chơi điện thoại", "Không phụ giúp việc nhà"], c: 1, phase: "Về đích", pClass: "phase-hard" },
+            { q: "Theo em, “từ bi” có nghĩa là gì?", a: ["Yêu thương và giúp đỡ mọi người", "Giận dữ với người khác", "Không quan tâm ai", "Chỉ lo cho bản thân"], c: 0, phase: "Về đích", pClass: "phase-hard" },
+            { q: "Nếu được chọn một điều để sống hạnh phúc hơn, em nên chọn điều gì?", a: ["Biết ơn và chia sẻ", "Ganh đua với bạn bè", "Nói dối để được khen", "Ích kỷ"], c: 0, phase: "Về đích", pClass: "phase-hard" },
+            { q: "Điều nào dưới đây thể hiện đúng nhất tinh thần học theo Đức Phật?", a: ["Sống ích kỷ để bảo vệ bản thân", "Chỉ quan tâm đến thành công của mình", "Biết yêu thương, sống tử tế và giúp ích cho mọi người", "Hơn thua trong mọi việc"], c: 2, phase: "CHUNG KẾT", pClass: "phase-final" }
+        ];
+
+        let currentQuestion = 0;
+        let showingAnswer = false;
+
+        function startQuiz() {
+            document.getElementById('startScreen').classList.add('hidden');
+            document.getElementById('quizScreen').classList.remove('hidden');
+            showQuestion();
+        }
+
+        function showQuestion() {
+            showingAnswer = false;
+            const qData = questions[currentQuestion];
+            
+            document.getElementById('progressBar').style.width = ((currentQuestion) / questions.length * 100) + "%";
+            document.getElementById('questionNumber').innerText = `Câu hỏi ${currentQuestion + 1}/${questions.length}`;
+            document.getElementById('questionText').innerText = qData.q;
+            
+            const badge = document.getElementById('phaseBadge');
+            badge.innerText = qData.phase;
+            badge.className = `phase-badge ${qData.pClass}`;
+
+            const grid = document.getElementById('optionsGrid');
+            grid.innerHTML = '';
+            
+            qData.a.forEach((opt, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'btn-option p-4 rounded-xl text-lg font-semibold bg-white text-gray-700 shadow-sm flex items-start gap-3';
+                btn.innerHTML = `<span class="bg-orange-100 text-orange-600 w-8 h-8 rounded-full flex items-center justify-center shrink-0">${String.fromCharCode(65 + index)}</span> <span>${opt}</span>`;
+                btn.onclick = () => checkAnswer(index);
+                grid.appendChild(btn);
+            });
+
+            document.getElementById('feedbackArea').classList.add('hidden');
+        }
+
+        function checkAnswer(selectedIndex) {
+    const qData = questions[currentQuestion];
+    const buttons = document.querySelectorAll('.btn-option');
+
+    // Xóa màu cũ
+    buttons.forEach(btn => {
+        btn.classList.remove('answer-correct', 'answer-wrong');
+    });
+
+    const feedbackArea = document.getElementById('feedbackArea');
+    const feedbackText = document.getElementById('feedbackText');
+
+    feedbackArea.classList.remove('hidden');
+
+    // Nếu chọn đúng
+    if (selectedIndex === qData.c) {
+
+        buttons[selectedIndex].classList.add('answer-correct');
+
+        feedbackText.innerText = "CHÍNH XÁC! 🌟";
+        feedbackText.className = "text-xl font-bold mb-4 text-green-600";
+
+        // khóa nút sau khi đúng
+        buttons.forEach(btn => {
+            btn.onclick = null;
+        });
+
+        // hiện nút tiếp theo
+        document.getElementById('nextBtn').style.display = 'inline-block';
+
+        document.getElementById('progressBar').style.width =
+            ((currentQuestion + 1) / questions.length * 100) + "%";
+
+    } else {
+
+        // Nếu sai
+        buttons[selectedIndex].classList.add('answer-wrong');
+
+        feedbackText.innerText = "SAI RỒI! Hãy thử lại 😊";
+        feedbackText.className = "text-xl font-bold mb-4 text-red-600";
+
+        // ẩn nút tiếp theo
+        document.getElementById('nextBtn').style.display = 'none';
+    }
+}
+
+        function nextStep() {
+            currentQuestion++;
+            if (currentQuestion < questions.length) {
+                showQuestion();
+            } else {
+                showEnd();
+            }
+        }
+
+        function showEnd() {
+            document.getElementById('quizScreen').classList.add('hidden');
+            document.getElementById('endScreen').classList.remove('hidden');
+            document.getElementById('progressBar').style.width = "100%";
+        }
+    </script>
+</body>
+</html>
